@@ -5,7 +5,7 @@ Send a receipt photo to a Telegram bot. A vision model extracts the fields, the 
 - **Trigger:** Telegram message
 - **Stack:** n8n, Telegram, Vision LLM, Google Drive, Google Sheets
 - **Nodes:** 15
-- **Case study:** https://edrianpasaylo.com/work/#receipt-tracker
+- **Case study:** https://edrianpasaylo.com/automations/#receipt-tracker
 
 ![Workflow canvas](screenshot.png)
 

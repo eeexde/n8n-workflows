@@ -5,7 +5,7 @@ Called by the lead form workflow. Logs the lead to Google Sheets, emails me, opt
 - **Trigger:** Called by another workflow
 - **Stack:** n8n, Google Sheets, Gmail, Telegram
 - **Nodes:** 7
-- **Case study:** https://edrianpasaylo.com/work/#portfolio-lead-actions
+- **Case study:** https://edrianpasaylo.com/automations/#portfolio-lead-actions
 
 ![Workflow canvas](screenshot.png)
 

@@ -5,7 +5,7 @@ New email arrives, an LLM extracts any dated events, duplicates already on the c
 - **Trigger:** Gmail (new message)
 - **Stack:** n8n, Gmail, Local LLM (LM Studio), Google Calendar
 - **Nodes:** 10
-- **Case study:** https://edrianpasaylo.com/work/#email-to-calendar
+- **Case study:** https://edrianpasaylo.com/automations/#email-to-calendar
 
 ![Workflow canvas](screenshot.png)
 

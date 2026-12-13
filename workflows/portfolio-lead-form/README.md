@@ -5,7 +5,7 @@ Receives the contact form from my site, validates and rejects junk, replies imme
 - **Trigger:** Webhook
 - **Stack:** n8n, Webhooks
 - **Nodes:** 6
-- **Case study:** https://edrianpasaylo.com/work/#portfolio-lead-form
+- **Case study:** https://edrianpasaylo.com/automations/#portfolio-lead-form
 
 ![Workflow canvas](screenshot.png)
 

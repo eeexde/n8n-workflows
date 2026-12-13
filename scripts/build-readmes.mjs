@@ -38,7 +38,7 @@ ${meta.summary}
 - **Trigger:** ${meta.trigger}
 - **Stack:** ${meta.stack.join(', ')}
 - **Nodes:** ${meta.nodeCount}
-- **Case study:** ${SITE}/work/#${slug}
+- **Case study:** ${SITE}/automations/#${slug}
 ${hasShot ? '\n![Workflow canvas](screenshot.png)\n' : ''}
 ## Flow
 
@@ -72,7 +72,7 @@ ${creds.includes('telegramApi') ? '> **Security:** Telegram triggers in this exp
 
 fs.writeFileSync(path.join(root, 'README.md'), `# n8n workflows
 
-Sanitized exports of the n8n workflows I run in production, with a README and flow diagram for each. Interactive previews and write-ups are on ${SITE}/work/.
+Sanitized exports of the n8n workflows I run in production, with a README and flow diagram for each. Interactive previews and write-ups are on ${SITE}/automations/.
 
 | Workflow | Trigger | Built with |
 | --- | --- | --- |

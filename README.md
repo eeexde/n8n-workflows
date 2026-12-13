@@ -1,6 +1,6 @@
 # n8n workflows
 
-Sanitized exports of the n8n workflows I run in production, with a README and flow diagram for each. Interactive previews and write-ups are on https://edrianpasaylo.com/work/.
+Sanitized exports of the n8n workflows I run in production, with a README and flow diagram for each. Interactive previews and write-ups are on https://edrianpasaylo.com/automations/.
 
 | Workflow | Trigger | Built with |
 | --- | --- | --- |

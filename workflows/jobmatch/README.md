@@ -5,7 +5,7 @@ Hourly scrape of a job board, LLM scoring of each posting against my profile, Te
 - **Trigger:** Schedule (hourly)
 - **Stack:** n8n, Local LLM (LM Studio), Telegram, Google Sheets, HTTP/HTML parsing
 - **Nodes:** 48
-- **Case study:** https://edrianpasaylo.com/work/#jobmatch
+- **Case study:** https://edrianpasaylo.com/automations/#jobmatch
 
 ![Workflow canvas](screenshot.png)
 

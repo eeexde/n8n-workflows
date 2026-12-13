@@ -5,7 +5,7 @@ The chat widget on my portfolio. A gate validates origin and input, an AI agent 
 - **Trigger:** Webhook
 - **Stack:** n8n, Local LLM (LM Studio), Embeddings + vector store, Webhooks
 - **Nodes:** 37
-- **Case study:** https://edrianpasaylo.com/work/#portfolio-chat
+- **Case study:** https://edrianpasaylo.com/automations/#portfolio-chat
 
 ![Workflow canvas](screenshot.png)
 

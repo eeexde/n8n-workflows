@@ -5,7 +5,7 @@ Reads my content files from disk, chunks and embeds them, and loads the vector s
 - **Trigger:** Manual / n8n start
 - **Stack:** n8n, Embeddings, In-memory vector store
 - **Nodes:** 6
-- **Case study:** https://edrianpasaylo.com/work/#rag-ingest
+- **Case study:** https://edrianpasaylo.com/automations/#rag-ingest
 
 ![Workflow canvas](screenshot.png)
 
