@@ -1,0 +1,16 @@
+{
+  "slug": "email-to-calendar",
+  "title": "Email to calendar: dates from Gmail into Google Calendar",
+  "summary": "New email arrives, an LLM extracts any dated events, duplicates already on the calendar are skipped, the rest are created.",
+  "trigger": "Gmail (new message)",
+  "stack": [
+    "n8n",
+    "Gmail",
+    "Local LLM (LM Studio)",
+    "Google Calendar"
+  ],
+  "notes": [
+    "I run two copies, one per Gmail account. This export is the personal one."
+  ],
+  "nodeCount": 10
+}

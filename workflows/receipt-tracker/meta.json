@@ -1,0 +1,17 @@
+{
+  "slug": "receipt-tracker",
+  "title": "Receipt tracker: Telegram photo to Google Sheet",
+  "summary": "Send a receipt photo to a Telegram bot. A vision model extracts the fields, the image is filed in Google Drive, a row is appended to a sheet, and the bot confirms.",
+  "trigger": "Telegram message",
+  "stack": [
+    "n8n",
+    "Telegram",
+    "Vision LLM",
+    "Google Drive",
+    "Google Sheets"
+  ],
+  "notes": [
+    "Needs a vision-capable model/API; the original uses an OpenAI-compatible endpoint."
+  ],
+  "nodeCount": 15
+}

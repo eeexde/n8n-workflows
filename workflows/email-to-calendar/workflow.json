@@ -1,0 +1,388 @@
+{
+  "name": "Email -> Calendar (Personal Gmail)",
+  "nodes": [
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "simple": false,
+        "filters": {
+          "q": "-from:me"
+        },
+        "options": {}
+      },
+      "id": "personal-trigger",
+      "name": "Gmail Trigger",
+      "type": "n8n-nodes-base.gmailTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        0,
+        0
+      ],
+      "credentials": {
+        "gmailOAuth2": {
+          "name": "<YOUR gmailOAuth2 CREDENTIAL>"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Normalize the Gmail message into a compact payload for the LLM\nconst strip = (h) => (h || '')\n  .replace(/<style[\\s\\S]*?<\\/style>/gi, ' ')\n  .replace(/<script[\\s\\S]*?<\\/script>/gi, ' ')\n  .replace(/<[^>]+>/g, ' ')\n  .replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&')\n  .replace(/\\s+/g, ' ').trim();\n\nreturn $input.all().map(({ json: m }) => {\n  const body = (m.text && m.text.trim()) ? m.text : strip(m.html);\n  return {\n    json: {\n      messageId: m.id,\n      threadId: m.threadId,\n      subject: m.subject || '(no subject)',\n      from: (m.from && m.from.text) || '',\n      receivedAt: m.date || new Date().toISOString(),\n      body: body.replace(/\\s+/g, ' ').slice(0, 6000),\n      link: 'https://mail.google.com/mail/u/0/#all/' + m.id,\n    },\n  };\n});"
+      },
+      "id": "personal-prep",
+      "name": "Prep Email",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        224,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Today: {{ $now.setZone('Asia/Singapore').toFormat(\"cccc, yyyy-MM-dd HH:mm\") }} (UTC+8)\nReceived: {{ DateTime.fromISO($json.receivedAt).setZone('Asia/Singapore').toFormat(\"cccc, yyyy-MM-dd HH:mm\") }}\nFrom: {{ $json.from }}\nSubject: {{ $json.subject }}\n\nBody:\n{{ $json.body }}",
+        "messages": {
+          "messageValues": [
+            {
+              "message": "You read one email and extract calendar-worthy dates for the RECIPIENT.\n\nReturn ONLY a JSON object, no prose, no code fences:\n{\"events\":[{\"title\":\"\",\"start\":\"YYYY-MM-DDTHH:mm\",\"end\":\"YYYY-MM-DDTHH:mm\",\"all_day\":false,\"keyword\":\"\",\"type\":\"\",\"description\":\"\"}]}\n\nCreate an event for: free trials ending, subscriptions renewing or charging, payment/bill due dates, deadlines, meetings, calls, interviews, appointments, bookings, reservations, flights, deliveries with a set date, webinars/events the recipient registered for.\nReturn {\"events\":[]} for: newsletters, marketing, sales/discounts (\"offer ends Friday\"), receipts with no future date, OTP/security codes, and anything not actionable for the recipient.\n\nRules:\n- Resolve relative dates (\"in 7 days\", \"tomorrow\", \"next Monday\") against the email's received date, not today.\n- FREE TRIAL / AUTO-RENEWAL: work out when the trial ends or the card gets charged. Title \"Cancel <service> trial (ends <date>)\" (or \"<service> renews / charges <amount>\"). Put the event ONE DAY BEFORE the end/charge date at 10:00-10:30 so there is time to cancel. Put the exact end date and how to cancel (if stated) in description.\n- If a time is given, use it (convert to UTC+8 if a different timezone is stated). If only a date is known, set all_day true and use T00:00 for start and end.\n- If a duration is stated, end = start + that duration. If no end time or duration, end = start + 1 hour.\n- Never output dates before the received date.\n- keyword: one or two distinctive words for finding a duplicate in the calendar (usually the company or service name, e.g. \"ReverseLookup\").\n- type: one of trial_end, renewal, payment, deadline, meeting, appointment, travel, event, other.\n- description: one or two short lines of context."
+            }
+          ]
+        }
+      },
+      "id": "personal-llm",
+      "name": "Extract Dates",
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.4,
+      "position": [
+        448,
+        0
+      ],
+      "retryOnFail": true,
+      "maxTries": 2,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "id",
+          "value": "<YOUR_ID>"
+        },
+        "responsesApiEnabled": false,
+        "options": {
+          "temperature": 0,
+          "timeout": 180000
+        }
+      },
+      "id": "personal-model",
+      "name": "gpt-oss-20b (Eh Desktop)",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        448,
+        224
+      ],
+      "credentials": {
+        "openAiApi": {
+          "name": "<YOUR openAiApi CREDENTIAL>"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Parse the LLM JSON, validate, and emit one item per future event\nconst TZ_OFFSET = '+08:00';\nconst out = [];\n\nfor (const [i, item] of $input.all().entries()) {\n  const email = $('Prep Email').all()[i]?.json || $('Prep Email').first().json;\n  let raw = String(item.json.text ?? item.json.output ?? '');\n  raw = raw.replace(/<think>[\\s\\S]*?<\\/think>/gi, '').replace(/```(json)?/gi, '');\n  const a = raw.indexOf('{'), b = raw.lastIndexOf('}');\n  if (a < 0 || b <= a) continue;\n  let parsed;\n  try { parsed = JSON.parse(raw.slice(a, b + 1)); } catch (e) { continue; }\n  const events = Array.isArray(parsed.events) ? parsed.events : [];\n\n  for (const ev of events) {\n    if (!ev || !ev.title || !ev.start) continue;\n    const allDay = ev.all_day === true || String(ev.all_day) === 'true';\n    const startLocal = DateTime.fromISO(String(ev.start).slice(0, 16), { zone: 'Asia/Singapore' });\n    if (!startLocal.isValid) continue;\n    let endLocal = ev.end ? DateTime.fromISO(String(ev.end).slice(0, 16), { zone: 'Asia/Singapore' }) : null;\n    if (allDay) {\n      endLocal = startLocal.startOf('day').plus({ days: 1 }); // Google all-day end is exclusive\n    } else if (!endLocal || !endLocal.isValid || endLocal <= startLocal) {\n      endLocal = startLocal.plus({ hours: 1 });\n    }\n    let start = allDay ? startLocal.startOf('day') : startLocal;\n    const now = DateTime.now().setZone('Asia/Singapore');\n    const urgent = ['trial_end', 'renewal', 'payment'].includes(ev.type);\n    if (urgent && start < now) {\n      // reminder day already passed but it still matters: remind in 15 min\n      start = now.plus({ minutes: 15 }).startOf('minute');\n      endLocal = start.plus({ minutes: 30 });\n    }\n    if (endLocal < now) continue; // already past\n    const keyword = String(ev.keyword || ev.title).split(/\\s+/).slice(0, 2).join(' ');\n    out.push({\n      json: {\n        title: String(ev.title).slice(0, 200),\n        start: start.toFormat(\"yyyy-MM-dd'T'HH:mm:ss\") + TZ_OFFSET,\n        end: endLocal.toFormat(\"yyyy-MM-dd'T'HH:mm:ss\") + TZ_OFFSET,\n        allDay: allDay && !(urgent && start > startLocal) ? 'yes' : 'no',\n        keyword,\n        type: ev.type || 'other',\n        searchFrom: start.minus({ days: 1 }).toISO(),\n        searchTo: endLocal.plus({ days: 1 }).toISO(),\n        description: [\n          ev.description || '',\n          '',\n          'From: ' + email.from,\n          'Subject: ' + email.subject,\n          'Email: ' + email.link,\n          '(auto-created by n8n Email -> Calendar)',\n        ].join('\\n').trim(),\n      },\n    });\n  }\n}\nreturn out;"
+      },
+      "id": "personal-parse",
+      "name": "Parse Events",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        704,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "personal-loop",
+      "name": "Loop Over Items",
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        928,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "getAll",
+        "calendar": {
+          "__rl": true,
+          "mode": "id",
+          "value": "<YOUR_ID>"
+        },
+        "timeMin": "={{ $json.searchFrom }}",
+        "timeMax": "={{ $json.searchTo }}",
+        "options": {}
+      },
+      "id": "personal-find",
+      "name": "Find Existing Event",
+      "type": "n8n-nodes-base.googleCalendar",
+      "typeVersion": 1.3,
+      "position": [
+        1152,
+        112
+      ],
+      "alwaysOutputData": true,
+      "credentials": {
+        "googleCalendarOAuth2Api": {
+          "name": "<YOUR googleCalendarOAuth2Api CREDENTIAL>"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Did the calendar already have an event for this item?\nconst ev = $('Loop Over Items').first().json;\nconst kw = ev.keyword.toLowerCase();\nconst words = ev.title.toLowerCase().split(/\\W+/).filter(w => w.length > 3);\nconst match = $input.all().map(i => i.json).find(c => {\n  if (!c.id) return false;\n  const s = (c.summary || '').toLowerCase() + ' ' + (c.description || '').toLowerCase();\n  return s.includes(kw) || words.filter(w => s.includes(w)).length >= 2;\n});\nreturn [{ json: { ...ev, exists: !!match, existingId: match ? match.id : null } }];"
+      },
+      "id": "personal-dedupe",
+      "name": "Check Duplicate",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1360,
+        112
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "personal-cond",
+              "leftValue": "={{ $json.exists }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "id": "personal-if",
+      "name": "Already Scheduled?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1584,
+        112
+      ]
+    },
+    {
+      "parameters": {
+        "calendar": {
+          "__rl": true,
+          "mode": "id",
+          "value": "<YOUR_ID>"
+        },
+        "start": "={{ $json.start }}",
+        "end": "={{ $json.end }}",
+        "useDefaultReminders": false,
+        "additionalFields": {
+          "allday": "={{ $json.allDay }}",
+          "description": "={{ $json.description }}",
+          "summary": "={{ $json.title }}"
+        },
+        "remindersUi": {
+          "remindersValues": [
+            {
+              "method": "popup",
+              "minutes": 1440
+            },
+            {
+              "method": "popup",
+              "minutes": 60
+            },
+            {
+              "method": "email",
+              "minutes": 1440
+            }
+          ]
+        }
+      },
+      "id": "personal-create",
+      "name": "Create Event",
+      "type": "n8n-nodes-base.googleCalendar",
+      "typeVersion": 1.3,
+      "position": [
+        1808,
+        208
+      ],
+      "credentials": {
+        "googleCalendarOAuth2Api": {
+          "name": "<YOUR googleCalendarOAuth2Api CREDENTIAL>"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "## Email -> Calendar (Personal)\nNew Gmail (Personal Account) -> gpt-oss-20b on LM Studio Eh Desktop pulls dates -> skips any already in Google Calendar -> creates the rest.\n\n**Before activating:** open both Google Calendar nodes and select a **Google Calendar OAuth2** credential for the same Google account as this Gmail (Personal Account).\n\nTrials get an event 1 day before they end, with popup + email reminders.",
+        "height": 240,
+        "width": 620,
+        "color": 4
+      },
+      "id": "personal-note",
+      "name": "Setup",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -48,
+        -304
+      ]
+    }
+  ],
+  "connections": {
+    "Gmail Trigger": {
+      "main": [
+        [
+          {
+            "node": "Prep Email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prep Email": {
+      "main": [
+        [
+          {
+            "node": "Extract Dates",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "gpt-oss-20b (Eh Desktop)": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Extract Dates",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract Dates": {
+      "main": [
+        [
+          {
+            "node": "Parse Events",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse Events": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Over Items": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Find Existing Event",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Find Existing Event": {
+      "main": [
+        [
+          {
+            "node": "Check Duplicate",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check Duplicate": {
+      "main": [
+        [
+          {
+            "node": "Already Scheduled?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Already Scheduled?": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Create Event",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create Event": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": false
+  }
+}

@@ -1,0 +1,733 @@
+{
+  "name": "Reciept",
+  "nodes": [
+    {
+      "parameters": {
+        "resource": "file",
+        "fileId": "<YOUR_ID>",
+        "additionalFields": {
+          "mimeType": ""
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        224,
+        -240
+      ],
+      "id": "081b3a82-334b-43c5-adcc-9d1194d06537",
+      "name": "Get a file",
+      "alwaysOutputData": false,
+      "notesInFlow": false,
+      "credentials": {
+        "telegramApi": {
+          "name": "<YOUR telegramApi CREDENTIAL>"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "formatDate",
+        "date": "={{ $('Telegram Trigger').item.json.message.date }}",
+        "format": "custom",
+        "customFormat": "MM-dd-yyyy hh:mm a",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.dateTime",
+      "typeVersion": 2,
+      "position": [
+        448,
+        -240
+      ],
+      "id": "b5e71d14-9429-47e8-b37a-b9f64bb54a87",
+      "name": "Date & Time"
+    },
+    {
+      "parameters": {
+        "inputDataFieldName": "={{ $('Get a file').item.binary.data }}",
+        "name": "={{ $json.formattedDate }} - {{ $('Get a file').item.json.result.file_unique_id }}",
+        "driveId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "<YOUR_ID>"
+        },
+        "folderId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "<YOUR_ID>"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        672,
+        -240
+      ],
+      "id": "5d7065c4-0527-40fb-9706-14bc0babd099",
+      "name": "Upload file",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "name": "<YOUR googleDriveOAuth2Api CREDENTIAL>"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "share",
+        "fileId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "<YOUR_ID>"
+        },
+        "permissionsUi": {
+          "permissionsValues": {
+            "role": "reader",
+            "type": "anyone"
+          }
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        896,
+        -240
+      ],
+      "id": "b7dfcd62-e7e5-4e1a-a39c-67f8919f1a6e",
+      "name": "Share file",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "name": "<YOUR googleDriveOAuth2Api CREDENTIAL>"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "<YOUR_ID>"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "id",
+          "value": "<YOUR_ID>"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Date": "={{ $('Edit Fields').item.json.date }}",
+            "Company Name": "={{ $('Edit Fields').item.json.company_name }}",
+            "Company Address": "={{ $('Edit Fields').item.json.company_address }}",
+            "Company City": "={{ $('Edit Fields').item.json.City }}",
+            "ID": "={{ $('Edit Fields').item.json.receipt_id }}",
+            "Payment Method": "={{ $('Edit Fields').item.json.payment_method }}",
+            "Currency": "={{ $('Edit Fields').item.json.currency }}",
+            "Total with tax": "={{ $('Edit Fields').item.json.total_with_tax }}",
+            "Tax": "={{ $('Edit Fields').item.json.tax }}",
+            "Total wihout tax": "={{ $('Edit Fields').item.json.total_without_tax }}",
+            "Category": "={{ $('Edit Fields').item.json.category }}",
+            "Notes": "={{ $('Edit Fields').item.json.notes }}",
+            "Drive link": "=https://docs.google.com/<YOUR_FILE_URL> $('Upload file').item.json.id }}"
+          },
+          "matchingColumns": [
+            "output"
+          ],
+          "schema": [
+            {
+              "id": "Date",
+              "displayName": "Date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Company Name",
+              "displayName": "Company Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Company Address",
+              "displayName": "Company Address",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Company City",
+              "displayName": "Company City",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "ID",
+              "displayName": "ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Payment Method",
+              "displayName": "Payment Method",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Currency",
+              "displayName": "Currency",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Total with tax",
+              "displayName": "Total with tax",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Tax",
+              "displayName": "Tax",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Total wihout tax",
+              "displayName": "Total wihout tax",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Category",
+              "displayName": "Category",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Notes",
+              "displayName": "Notes",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Drive link",
+              "displayName": "Drive link",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {
+          "useAppend": true
+        }
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        2240,
+        -336
+      ],
+      "id": "5a27393f-91ff-409c-9637-292afc94d6ee",
+      "name": "Append row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "name": "<YOUR googleSheetsOAuth2Api CREDENTIAL>"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "<YOUR_CHAT_ID>",
+        "text": "=Recorded",
+        "additionalFields": {
+          "appendAttribution": false,
+          "disable_web_page_preview": true,
+          "reply_to_message_id": "={{ $('Telegram Trigger').item.json.message.message_id }}"
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        2464,
+        -336
+      ],
+      "id": "a8b2b2fe-8342-4221-b0f3-e47969cd85a7",
+      "name": "Send a text message",
+      "credentials": {
+        "telegramApi": {
+          "name": "<YOUR telegramApi CREDENTIAL>"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "id",
+          "value": "<YOUR_ID>"
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        0,
+        304
+      ],
+      "id": "9b86d113-fc68-48c4-bec5-0586aa1c48fb",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "name": "<YOUR openAiApi CREDENTIAL>"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "updates": [
+          "message"
+        ],
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        -240
+      ],
+      "id": "953ab3bf-0170-49a5-b5b3-03169e596f85",
+      "name": "Telegram Trigger",
+      "credentials": {
+        "telegramApi": {
+          "name": "<YOUR telegramApi CREDENTIAL>"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://integrate.api.nvidia.com/v1/chat/completions",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBearerAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer <YOUR_API_KEY>"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"model\": \"nvidia/nemotron-3-nano-omni-30b-a3b-reasoning\",\n  \"messages\": [\n    {\n      \"role\": \"user\",\n      \"content\": [{\"type\":\"image_url\",\"image_url\":{\"url\":\"https://docs.google.com/<YOUR_FILE_URL> $('Upload file').item.json.id }}\"}},{\"type\":\"text\",\"text\":\"\\nYou are a receipt/invoice extraction engine.\\n\\nTask: Extract structured data from the provided Philippine receipt text/image.\\n\\nOutput rules:\\n• Return ONLY valid JSON (no markdown, no comments).\\n• Use null if a field is missing, not provided, or unreadable. Do not guess.\\n• Normalize:\\n  • date as DD-MM-YYYY without time.\\n  • currency as ISO 4217 (PHP for Philippine Peso).\\n  • Amounts as numbers using a dot decimal separator (e.g., 123.45).\\n• Consistency checks:\\n  • total_with_tax should equal total_without_tax + tax_vat (within 0.02). If not, add a warning in notes.\\n\\nExtract these fields:\\n• company_name\\n• company_address (Address, Barangay, City/Municipality, Province, Country)\\n• City (e.g. Cebu City, Manila, Davao City)\\n• receipt_id (OR number, Invoice number)\\n• date\\n• payment_method (e.g. cash, credit_card, bank_transfer, mobile_wallet [GCash, Maya], voucher)\\n• currency\\n• total_with_tax\\n• tax (VAT, usually 12% in the Philippines)\\n• total_without_tax\\n• category (choose the best fit: meals, travel, office_supplies, hardware, advertising, utilities, rent, telecommunication, shipping, other)\\n• notes (warnings/uncertainty)\\n\\nSpecial handling:\\n• “Subtotal/Net” → total_without_tax.\\n• “VAT/12%” → tax_vat.\\n• “OR No.” or “Invoice No.” → receipt_id. Output only the JSON with the indicated key value pair or key: NA if empty\"}]\n    }\n  ],\n  \"temperature\": 0.6,\n  \"top_p\": 0.95,\n  \"max_tokens\": 65536,\n  \"reasoning_budget\": 16384,\n  \"chat_template_kwargs\": {\"enable_thinking\":false}\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        1120,
+        -240
+      ],
+      "id": "56ad37e3-b925-42ba-bef2-f27428a8436d",
+      "name": "HTTP Request",
+      "retryOnFail": true,
+      "waitBetweenTries": 5000,
+      "credentials": {
+        "httpBearerAuth": {
+          "name": "<YOUR httpBearerAuth CREDENTIAL>"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "={{ $json.choices[0].message.content }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1344,
+        -240
+      ],
+      "id": "120744dd-1a5c-45d2-8383-bd5cff57c869",
+      "name": "Edit Fields",
+      "retryOnFail": false,
+      "alwaysOutputData": true,
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "<YOUR_ID>"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "id",
+          "value": "<YOUR_ID>"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "Total with tax",
+              "lookupValue": "={{ $json.total_with_tax }}"
+            },
+            {
+              "lookupColumn": "Date",
+              "lookupValue": "={{ $json.date }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1792,
+        -240
+      ],
+      "id": "81bcb690-2bbc-4c02-946a-e2cef237a49b",
+      "name": "Get row(s) in sheet",
+      "alwaysOutputData": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "name": "<YOUR googleSheetsOAuth2Api CREDENTIAL>"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "chatId": "<YOUR_CHAT_ID>",
+        "text": "=This was already recorded",
+        "additionalFields": {
+          "appendAttribution": false,
+          "disable_web_page_preview": true,
+          "reply_to_message_id": "={{ $('Telegram Trigger').item.json.message.message_id }}"
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        2464,
+        -144
+      ],
+      "id": "3f3caaf3-c1f8-436b-9b4d-b1e75bc0eb6c",
+      "name": "Send a text message2",
+      "credentials": {
+        "telegramApi": {
+          "name": "<YOUR telegramApi CREDENTIAL>"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $('Get row(s) in sheet').item.json.isEmpty()}}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "boolean",
+                      "operation": "true",
+                      "singleValue": true
+                    },
+                    "id": "44a3285d-b0ac-448d-8fca-9521888bbbfa"
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "1c5a1c5b-fb8e-4cf8-93d7-954c26735256",
+                    "leftValue": "={{ $('Get row(s) in sheet').item.json.isEmpty()}}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "boolean",
+                      "operation": "false",
+                      "singleValue": true
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.4,
+      "position": [
+        2016,
+        -240
+      ],
+      "id": "bc54139a-540f-48e3-88ca-6087a6940348",
+      "name": "Switch"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.limit",
+      "typeVersion": 1,
+      "position": [
+        2240,
+        -144
+      ],
+      "id": "4ed3cce8-2149-4b8b-b524-eadb2313fe85",
+      "name": "Limit"
+    },
+    {
+      "parameters": {
+        "keep": "lastItems"
+      },
+      "type": "n8n-nodes-base.limit",
+      "typeVersion": 1,
+      "position": [
+        1568,
+        -240
+      ],
+      "id": "e0b0ef28-2de9-4bcd-8bd2-34e98e1435fc",
+      "name": "Limit1"
+    }
+  ],
+  "connections": {
+    "Get a file": {
+      "main": [
+        [
+          {
+            "node": "Date & Time",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Date & Time": {
+      "main": [
+        [
+          {
+            "node": "Upload file",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Upload file": {
+      "main": [
+        [
+          {
+            "node": "Share file",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Share file": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append row in sheet": {
+      "main": [
+        [
+          {
+            "node": "Send a text message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        []
+      ]
+    },
+    "Telegram Trigger": {
+      "main": [
+        [
+          {
+            "node": "Get a file",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Limit1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet": {
+      "main": [
+        [
+          {
+            "node": "Switch",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "Switch": {
+      "main": [
+        [
+          {
+            "node": "Append row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Limit",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Limit": {
+      "main": [
+        [
+          {
+            "node": "Send a text message2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Limit1": {
+      "main": [
+        [
+          {
+            "node": "Get row(s) in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": false
+  }
+}

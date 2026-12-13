@@ -1,0 +1,17 @@
+{
+  "slug": "portfolio-chat",
+  "title": "Portfolio chat: RAG agent behind a webhook",
+  "summary": "The chat widget on my portfolio. A gate validates origin and input, an AI agent answers from a vector store of my own content, and a status endpoint reports if the model host is up.",
+  "trigger": "Webhook",
+  "stack": [
+    "n8n",
+    "Local LLM (LM Studio)",
+    "Embeddings + vector store",
+    "Webhooks"
+  ],
+  "notes": [
+    "Rejects bad origins and oversized input before any model call.",
+    "Wakes the LLM host on demand when offline."
+  ],
+  "nodeCount": 37
+}

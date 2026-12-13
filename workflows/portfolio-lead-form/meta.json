@@ -1,0 +1,14 @@
+{
+  "slug": "portfolio-lead-form",
+  "title": "Portfolio lead form: validated intake webhook",
+  "summary": "Receives the contact form from my site, validates and rejects junk, replies immediately, and hands valid leads to the actions workflow.",
+  "trigger": "Webhook",
+  "stack": [
+    "n8n",
+    "Webhooks"
+  ],
+  "notes": [
+    "Pairs with portfolio-lead-actions."
+  ],
+  "nodeCount": 6
+}

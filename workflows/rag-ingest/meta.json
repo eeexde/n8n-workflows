@@ -1,0 +1,15 @@
+{
+  "slug": "rag-ingest",
+  "title": "RAG ingest: build the portfolio knowledge base",
+  "summary": "Reads my content files from disk, chunks and embeds them, and loads the vector store the chat agent queries.",
+  "trigger": "Manual / n8n start",
+  "stack": [
+    "n8n",
+    "Embeddings",
+    "In-memory vector store"
+  ],
+  "notes": [
+    "Companion to portfolio-chat. Run it after content changes."
+  ],
+  "nodeCount": 6
+}

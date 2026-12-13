@@ -1,0 +1,342 @@
+{
+  "name": "Portfolio lead actions",
+  "nodes": [
+    {
+      "id": "a1",
+      "name": "Lead In",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "inputSource": "passthrough"
+      }
+    },
+    {
+      "id": "a2",
+      "name": "Log to Sheet",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        240,
+        -360
+      ],
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "<YOUR_ID>"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "id",
+          "value": "<YOUR_ID>"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "timestamp": "={{ $('Lead In').item.json.timestamp }}",
+            "name": "={{ $('Lead In').item.json.name }}",
+            "email": "={{ $('Lead In').item.json.email }}",
+            "company": "={{ $('Lead In').item.json.company }}",
+            "message": "={{ $('Lead In').item.json.message }}",
+            "page": "={{ $('Lead In').item.json.page }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "timestamp",
+              "displayName": "timestamp",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "name",
+              "displayName": "name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "email",
+              "displayName": "email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "company",
+              "displayName": "company",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "message",
+              "displayName": "message",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "page",
+              "displayName": "page",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ]
+        },
+        "options": {
+          "cellFormat": "RAW"
+        }
+      },
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "name": "<YOUR googleSheetsOAuth2Api CREDENTIAL>"
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "id": "a3",
+      "name": "Email Me",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        240,
+        -180
+      ],
+      "parameters": {
+        "sendTo": "you@example.com",
+        "subject": "=New lead: {{ $('Lead In').item.json.name }}{{ $('Lead In').item.json.company ? ' (' + $('Lead In').item.json.company + ')' : '' }}",
+        "emailType": "text",
+        "message": "=Name: {{ $('Lead In').item.json.name }}\nEmail: {{ $('Lead In').item.json.email }}\nCompany: {{ $('Lead In').item.json.company || '-' }}\nPage: {{ $('Lead In').item.json.page }}\nReceived: {{ $('Lead In').item.json.timestamp }}\n\n{{ $('Lead In').item.json.message }}",
+        "options": {
+          "appendAttribution": false,
+          "replyTo": "={{ $('Lead In').item.json.email }}"
+        }
+      },
+      "credentials": {
+        "gmailOAuth2": {
+          "name": "<YOUR gmailOAuth2 CREDENTIAL>"
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "id": "a4",
+      "name": "Send Auto-reply?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        240,
+        0
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "a4c",
+              "leftValue": "={{ $('Lead In').item.json.autoReply }}",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "a5",
+      "name": "Auto-reply Lead",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        460,
+        0
+      ],
+      "parameters": {
+        "sendTo": "={{ $('Lead In').item.json.email }}",
+        "subject": "Got your message — Edrian",
+        "emailType": "text",
+        "message": "=Hi {{ $('Lead In').item.json.name.split(' ')[0].slice(0, 40) }},\n\nThanks for reaching out. I got your message and I'll reply with how I'd approach it, usually within a day.\n\nIf anything else comes to mind in the meantime, just reply to this email.\n\nEdrian Pasaylo\nhttps://edrianpasaylo.com",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "credentials": {
+        "gmailOAuth2": {
+          "name": "<YOUR gmailOAuth2 CREDENTIAL>"
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "id": "a6",
+      "name": "Telegram Ping",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        240,
+        200
+      ],
+      "parameters": {
+        "chatId": "<YOUR_CHAT_ID>",
+        "text": "=New portfolio lead\n\n{{ $('Lead In').item.json.name }} <{{ $('Lead In').item.json.email }}>{{ $('Lead In').item.json.company ? ' · ' + $('Lead In').item.json.company : '' }}\n\n{{ $('Lead In').item.json.message }}",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "credentials": {
+        "telegramApi": {
+          "name": "<YOUR telegramApi CREDENTIAL>"
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "id": "a7",
+      "name": "Alert: Step Failed",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        700,
+        -180
+      ],
+      "parameters": {
+        "chatId": "<YOUR_CHAT_ID>",
+        "text": "=Portfolio lead step FAILED: {{ $prevNode.name }}\n{{ $json.error?.message ?? $json.error }}\n\nLead: {{ $('Lead In').item.json.name }} <{{ $('Lead In').item.json.email }}>\nCheck n8n executions.",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "credentials": {
+        "telegramApi": {
+          "name": "<YOUR telegramApi CREDENTIAL>"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Lead In": {
+      "main": [
+        [
+          {
+            "node": "Log to Sheet",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Email Me",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Send Auto-reply?",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Telegram Ping",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send Auto-reply?": {
+      "main": [
+        [
+          {
+            "node": "Auto-reply Lead",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "Log to Sheet": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Alert: Step Failed",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Email Me": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Alert: Step Failed",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Auto-reply Lead": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Alert: Step Failed",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Telegram Ping": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Alert: Step Failed",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": false
+  }
+}

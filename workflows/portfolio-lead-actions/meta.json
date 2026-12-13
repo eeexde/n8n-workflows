@@ -1,0 +1,16 @@
+{
+  "slug": "portfolio-lead-actions",
+  "title": "Portfolio lead actions: log, notify, auto-reply",
+  "summary": "Called by the lead form workflow. Logs the lead to Google Sheets, emails me, optionally auto-replies to the lead, pings Telegram, and alerts if a step fails.",
+  "trigger": "Called by another workflow",
+  "stack": [
+    "n8n",
+    "Google Sheets",
+    "Gmail",
+    "Telegram"
+  ],
+  "notes": [
+    "Pairs with portfolio-lead-form."
+  ],
+  "nodeCount": 7
+}

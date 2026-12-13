@@ -1,0 +1,183 @@
+{
+  "name": "Portfolio lead form",
+  "nodes": [
+    {
+      "id": "n1",
+      "name": "Lead Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "your-webhook-path",
+        "responseMode": "responseNode",
+        "options": {
+          "allowedOrigins": "https://edrianpasaylo.com,https://www.edrianpasaylo.com,http://localhost:5173,http://localhost:5174"
+        }
+      }
+    },
+    {
+      "id": "n2",
+      "name": "Validate",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        0
+      ],
+      "parameters": {
+        "jsCode": "const b = $json.body ?? {};\n// ngrok appends the real client IP last; earlier entries are whatever the sender put in the header\nconst ip = String(($json.headers ?? {})['x-forwarded-for'] ?? '').split(',').pop().trim() || 'unknown';\nconst s = (v, n) => String(v ?? '').trim().slice(0, n);\nconst lead = {\n  timestamp: new Date().toISOString(),\n  name: s(b.name, 120),\n  email: s(b.email, 200).toLowerCase(),\n  company: s(b.company, 160),\n  message: s(b.message, 4000),\n  page: s(b.page, 300),\n};\n\n// rate-limit state persists between production executions\nconst store = $getWorkflowStaticData('global');\nconst now = Date.now(), HOUR = 36e5, DAY = 24 * HOUR;\nstore.ips = Object.fromEntries(\n  Object.entries(store.ips ?? {}).map(([k, v]) => [k, v.filter((t) => now - t < HOUR)]).filter(([, v]) => v.length),\n);\nstore.replied = Object.fromEntries(Object.entries(store.replied ?? {}).filter(([, t]) => now - t < DAY));\nstore.replyLog = (store.replyLog ?? []).filter((t) => now - t < DAY);\n\n// bots: honeypot filled, or form submitted < 3s after it rendered (or not sent by the form at all)\nconst elapsed = Number(b.elapsed);\nconst bot = s(b.website, 200) !== '' || !Number.isFinite(elapsed) || elapsed < 3000;\nconst valid = lead.name && lead.message && /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(lead.email);\nconst limited = (store.ips[ip] ?? []).length >= 5; // 5 leads per IP per hour\n\nconst status = bot ? 'spam' : !valid ? 'invalid' : limited ? 'limited' : 'ok';\nlet autoReply = false;\nif (status === 'ok') {\n  (store.ips[ip] ??= []).push(now);\n  // one auto-reply per address per day, 20 per day total: caps abuse of the confirmation email\n  autoReply = !store.replied[lead.email] && store.replyLog.length < 20;\n  if (autoReply) {\n    store.replied[lead.email] = now;\n    store.replyLog.push(now);\n  }\n}\nreturn [{ json: { ...lead, status, autoReply } }];"
+      }
+    },
+    {
+      "id": "n3",
+      "name": "Is Valid Lead?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        440,
+        0
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "n3c",
+              "leftValue": "={{ $json.status }}",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              },
+              "rightValue": "ok"
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "n4",
+      "name": "Respond OK",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        660,
+        -120
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={\"ok\":true}",
+        "options": {}
+      }
+    },
+    {
+      "id": "n5",
+      "name": "Respond Rejected",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        660,
+        140
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ ok: $json.status === 'spam' }) }}",
+        "options": {
+          "responseCode": "={{ { spam: 200, invalid: 400, limited: 429 }[$json.status] }}"
+        }
+      }
+    },
+    {
+      "id": "n6",
+      "name": "Run Lead Actions",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        880,
+        -120
+      ],
+      "parameters": {
+        "source": "database",
+        "mode": "once",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "<YOUR_ID>"
+        },
+        "options": {
+          "waitForSubWorkflow": false
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Lead Webhook": {
+      "main": [
+        [
+          {
+            "node": "Validate",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validate": {
+      "main": [
+        [
+          {
+            "node": "Is Valid Lead?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Is Valid Lead?": {
+      "main": [
+        [
+          {
+            "node": "Respond OK",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond Rejected",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Respond OK": {
+      "main": [
+        [
+          {
+            "node": "Run Lead Actions",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": false
+  }
+}

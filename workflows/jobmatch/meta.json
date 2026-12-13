@@ -1,0 +1,18 @@
+{
+  "slug": "jobmatch",
+  "title": "JobMatch: AI job scraper and scorer",
+  "summary": "Hourly scrape of a job board, LLM scoring of each posting against my profile, Telegram alerts for strong matches, everything logged to Google Sheets.",
+  "trigger": "Schedule (hourly)",
+  "stack": [
+    "n8n",
+    "Local LLM (LM Studio)",
+    "Telegram",
+    "Google Sheets",
+    "HTTP/HTML parsing"
+  ],
+  "notes": [
+    "Wakes the home desktop (Wake-on-LAN) when the local LLM host is offline, retries, and sends an alert if it stays down.",
+    "Dedupes against jobs already in the sheet, so each posting is scored once."
+  ],
+  "nodeCount": 48
+}
