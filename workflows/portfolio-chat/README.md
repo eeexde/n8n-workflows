@@ -7,6 +7,8 @@ The chat widget on my portfolio. A gate validates origin and input, an AI agent 
 - **Nodes:** 37
 - **Case study:** https://edrianpasaylo.com/work/#portfolio-chat
 
+![Workflow canvas](screenshot.png)
+
 ## Flow
 
 Solid arrows are the main data flow. Dotted arrows connect AI sub-nodes (model, memory, tools) to their agent.

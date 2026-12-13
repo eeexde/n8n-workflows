@@ -7,6 +7,8 @@ Hourly scrape of a job board, LLM scoring of each posting against my profile, Te
 - **Nodes:** 48
 - **Case study:** https://edrianpasaylo.com/work/#jobmatch
 
+![Workflow canvas](screenshot.png)
+
 ## Flow
 
 Solid arrows are the main data flow. Dotted arrows connect AI sub-nodes (model, memory, tools) to their agent.
