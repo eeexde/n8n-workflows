@@ -13,5 +13,5 @@
     "Rejects bad origins and oversized input before any model call.",
     "Wakes the LLM host on demand when offline."
   ],
-  "nodeCount": 37
+  "nodeCount": 16
 }

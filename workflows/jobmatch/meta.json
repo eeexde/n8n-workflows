@@ -14,5 +14,5 @@
     "Wakes the home desktop (Wake-on-LAN) when the local LLM host is offline, retries, and sends an alert if it stays down.",
     "Dedupes against jobs already in the sheet, so each posting is scored once."
   ],
-  "nodeCount": 48
+  "nodeCount": 28
 }
