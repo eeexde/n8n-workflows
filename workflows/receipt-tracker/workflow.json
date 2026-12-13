@@ -341,7 +341,10 @@
         "updates": [
           "message"
         ],
-        "additionalFields": {}
+        "additionalFields": {
+          "chatIds": "<YOUR_CHAT_ID>",
+          "userIds": "<YOUR_USER_ID>"
+        }
       },
       "type": "n8n-nodes-base.telegramTrigger",
       "typeVersion": 1.2,

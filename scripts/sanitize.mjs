@@ -52,6 +52,10 @@ function cleanNode(n) {
   if (node.type === 'n8n-nodes-base.telegram' || node.type === 'n8n-nodes-base.telegramTool') {
     if (node.parameters.chatId) node.parameters.chatId = '<YOUR_CHAT_ID>'
   }
+  if (node.type === 'n8n-nodes-base.telegramTrigger') {
+    // Published template is owner-only by default; avoids an open bot anyone can drive.
+    node.parameters.additionalFields = { ...node.parameters.additionalFields, chatIds: '<YOUR_CHAT_ID>', userIds: '<YOUR_USER_ID>' }
+  }
   return node
 }
 

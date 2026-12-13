@@ -130,4 +130,6 @@ flowchart LR
 4. Webhook nodes use `your-webhook-path`; set a path of your choice.
 5. Run once manually before activating.
 
+> **Security:** Telegram triggers in this export are restricted to your own chat/user id (`chatIds`/`userIds`). Keep that restriction, otherwise anyone who finds the bot can trigger the workflow.
+>
 > This export is sanitized: credentials, IDs, hosts, emails and pinned data were removed. It is imported inactive.

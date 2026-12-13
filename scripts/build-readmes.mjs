@@ -64,7 +64,7 @@ ${creds.length ? creds.map((c) => `- \`${c}\``).join('\n') : '- None'}
 4. Webhook nodes use \`your-webhook-path\`; set a path of your choice.
 5. Run once manually before activating.
 
-> This export is sanitized: credentials, IDs, hosts, emails and pinned data were removed. It is imported inactive.
+${creds.includes('telegramApi') ? '> **Security:** Telegram triggers in this export are restricted to your own chat/user id (`chatIds`/`userIds`). Keep that restriction, otherwise anyone who finds the bot can trigger the workflow.\n>\n' : ''}> This export is sanitized: credentials, IDs, hosts, emails and pinned data were removed. It is imported inactive.
 `
   fs.writeFileSync(path.join(dir, 'README.md'), md)
   rows.push(`| [${meta.title}](workflows/${slug}) | ${meta.trigger} | ${meta.stack.slice(1).join(', ')} |`)

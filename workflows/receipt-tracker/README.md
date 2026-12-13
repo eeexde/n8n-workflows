@@ -47,6 +47,7 @@ flowchart LR
 ## Notes
 
 - Needs a vision-capable model/API; the original uses an OpenAI-compatible endpoint.
+- The Drive "Share file" node makes each receipt image readable by anyone with the link so the vision API can fetch it. Prefer sending the image bytes base64-encoded to the model, or keep the link private, if receipts are sensitive.
 
 ## Credentials you need
 
@@ -64,4 +65,6 @@ flowchart LR
 4. Webhook nodes use `your-webhook-path`; set a path of your choice.
 5. Run once manually before activating.
 
+> **Security:** Telegram triggers in this export are restricted to your own chat/user id (`chatIds`/`userIds`). Keep that restriction, otherwise anyone who finds the bot can trigger the workflow.
+>
 > This export is sanitized: credentials, IDs, hosts, emails and pinned data were removed. It is imported inactive.

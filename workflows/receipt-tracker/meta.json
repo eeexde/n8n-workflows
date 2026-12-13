@@ -11,7 +11,8 @@
     "Google Sheets"
   ],
   "notes": [
-    "Needs a vision-capable model/API; the original uses an OpenAI-compatible endpoint."
+    "Needs a vision-capable model/API; the original uses an OpenAI-compatible endpoint.",
+    "The Drive \"Share file\" node makes each receipt image readable by anyone with the link so the vision API can fetch it. Prefer sending the image bytes base64-encoded to the model, or keep the link private, if receipts are sensitive."
   ],
   "nodeCount": 15
 }

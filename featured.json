@@ -14,7 +14,7 @@
   {"id":"XPzZ1XlOq5XueWkz","slug":"receipt-tracker","title":"Receipt tracker: Telegram photo to Google Sheet",
    "summary":"Send a receipt photo to a Telegram bot. A vision model extracts the fields, the image is filed in Google Drive, a row is appended to a sheet, and the bot confirms.",
    "trigger":"Telegram message","stack":["n8n","Telegram","Vision LLM","Google Drive","Google Sheets"],
-   "notes":["Needs a vision-capable model/API; the original uses an OpenAI-compatible endpoint."]},
+   "notes":["Needs a vision-capable model/API; the original uses an OpenAI-compatible endpoint.","The Drive \"Share file\" node makes each receipt image readable by anyone with the link so the vision API can fetch it. Prefer sending the image bytes base64-encoded to the model, or keep the link private, if receipts are sensitive."]},
   {"id":"emailcalpersonal","slug":"email-to-calendar","title":"Email to calendar: dates from Gmail into Google Calendar",
    "summary":"New email arrives, an LLM extracts any dated events, duplicates already on the calendar are skipped, the rest are created.",
    "trigger":"Gmail (new message)","stack":["n8n","Gmail","Local LLM (LM Studio)","Google Calendar"],
