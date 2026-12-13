@@ -7,6 +7,8 @@ Send a receipt photo to a Telegram bot. A vision model extracts the fields, the 
 - **Nodes:** 15
 - **Case study:** https://edrianpasaylo.com/work/#receipt-tracker
 
+![Workflow canvas](screenshot.png)
+
 ## Flow
 
 Solid arrows are the main data flow. Dotted arrows connect AI sub-nodes (model, memory, tools) to their agent.

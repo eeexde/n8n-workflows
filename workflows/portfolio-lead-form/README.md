@@ -7,6 +7,8 @@ Receives the contact form from my site, validates and rejects junk, replies imme
 - **Nodes:** 6
 - **Case study:** https://edrianpasaylo.com/work/#portfolio-lead-form
 
+![Workflow canvas](screenshot.png)
+
 ## Flow
 
 Solid arrows are the main data flow. Dotted arrows connect AI sub-nodes (model, memory, tools) to their agent.

@@ -7,6 +7,8 @@ Called by the lead form workflow. Logs the lead to Google Sheets, emails me, opt
 - **Nodes:** 7
 - **Case study:** https://edrianpasaylo.com/work/#portfolio-lead-actions
 
+![Workflow canvas](screenshot.png)
+
 ## Flow
 
 Solid arrows are the main data flow. Dotted arrows connect AI sub-nodes (model, memory, tools) to their agent.

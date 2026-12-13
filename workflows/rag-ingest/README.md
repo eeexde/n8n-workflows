@@ -7,6 +7,8 @@ Reads my content files from disk, chunks and embeds them, and loads the vector s
 - **Nodes:** 6
 - **Case study:** https://edrianpasaylo.com/work/#rag-ingest
 
+![Workflow canvas](screenshot.png)
+
 ## Flow
 
 Solid arrows are the main data flow. Dotted arrows connect AI sub-nodes (model, memory, tools) to their agent.

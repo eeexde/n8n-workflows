@@ -7,6 +7,8 @@ New email arrives, an LLM extracts any dated events, duplicates already on the c
 - **Nodes:** 10
 - **Case study:** https://edrianpasaylo.com/work/#email-to-calendar
 
+![Workflow canvas](screenshot.png)
+
 ## Flow
 
 Solid arrows are the main data flow. Dotted arrows connect AI sub-nodes (model, memory, tools) to their agent.
