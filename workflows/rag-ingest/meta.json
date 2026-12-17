@@ -1,15 +1,16 @@
 {
   "slug": "rag-ingest",
   "title": "RAG ingest: build the portfolio knowledge base",
-  "summary": "Reads my content files from disk, chunks and embeds them, and loads the vector store the chat agent queries.",
-  "trigger": "Manual / n8n start",
+  "summary": "Reads every Markdown file in my content folder, chunks and embeds them, and loads the vector store the chat agent queries.",
+  "trigger": "Folder change / Manual / n8n start",
   "stack": [
     "n8n",
     "Embeddings",
     "In-memory vector store"
   ],
   "notes": [
-    "Companion to portfolio-chat. Run it after content changes."
+    "Companion to portfolio-chat. A Local File Trigger re-runs it when a .md file in the content folder is added or changed, so the chat stays current without a manual run.",
+    "Each chunk is tagged with its source file name."
   ],
-  "nodeCount": 6
+  "nodeCount": 7
 }
