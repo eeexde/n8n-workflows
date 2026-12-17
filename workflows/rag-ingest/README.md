@@ -1,10 +1,10 @@
 # RAG ingest: build the portfolio knowledge base
 
-Reads my content files from disk, chunks and embeds them, and loads the vector store the chat agent queries.
+Reads every Markdown file in my content folder, chunks and embeds them, and loads the vector store the chat agent queries.
 
-- **Trigger:** Manual / n8n start
+- **Trigger:** Folder change / Manual / n8n start
 - **Stack:** n8n, Embeddings, In-memory vector store
-- **Nodes:** 6
+- **Nodes:** 7
 - **Case study:** https://edrianpasaylo.com/automations/#rag-ingest
 
 ![Workflow canvas](screenshot.png)
@@ -21,16 +21,19 @@ flowchart LR
   n3["Simple Vector Store"]
   n4["Embeddings OpenAI"]
   n5["Default Data Loader"]
+  n6["Local File Trigger"]
   n0 --> n2
   n1 --> n2
   n2 --> n3
   n4 -.-> n3
   n5 -.-> n3
+  n6 --> n2
 ```
 
 ## Notes
 
-- Companion to portfolio-chat. Run it after content changes.
+- Companion to portfolio-chat. A Local File Trigger re-runs it when a .md file in the content folder is added or changed, so the chat stays current without a manual run.
+- Each chunk is tagged with its source file name.
 
 ## Credentials you need
 

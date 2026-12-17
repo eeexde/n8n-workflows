@@ -29,14 +29,14 @@
     },
     {
       "parameters": {
-        "fileSelector": "C:\\Users\\user\\.n8n-files\\me-public.md",
+        "fileSelector": "C:\\Users\\user\\.n8n-files\\*.md",
         "options": {}
       },
       "type": "n8n-nodes-base.readWriteFile",
       "typeVersion": 1.1,
       "position": [
         224,
-        96
+        192
       ],
       "id": "9cecd620-8de6-46f1-96cb-e0cbb70fc12b",
       "name": "Read/Write Files from Disk1"
@@ -55,23 +55,21 @@
       "typeVersion": 1.3,
       "position": [
         448,
-        96
+        192
       ],
       "id": "75b24d27-70f1-48ba-8248-b2391a9f7eae",
       "name": "Simple Vector Store"
     },
     {
       "parameters": {
-        "model": "text-embedding-nomic-embed-text-v1.5",
-        "options": {
-          "dimensions": 3072
-        }
+        "model": "nomic-embed-text:latest",
+        "options": {}
       },
       "type": "@n8n/n8n-nodes-langchain.embeddingsOpenAi",
       "typeVersion": 1.2,
       "position": [
         464,
-        320
+        416
       ],
       "id": "9770ad21-3e42-4ce9-822b-edcf584401e9",
       "name": "Embeddings OpenAI",
@@ -84,16 +82,44 @@
     {
       "parameters": {
         "dataType": "binary",
-        "options": {}
+        "options": {
+          "metadata": {
+            "metadataValues": [
+              {
+                "name": "source",
+                "value": "={{ $json.fileName }}"
+              }
+            ]
+          }
+        }
       },
       "type": "@n8n/n8n-nodes-langchain.documentDefaultDataLoader",
       "typeVersion": 1.1,
       "position": [
         592,
-        320
+        416
       ],
       "id": "c72501a7-1870-4d54-8b0c-c6f0313d6169",
       "name": "Default Data Loader"
+    },
+    {
+      "parameters": {
+        "triggerOn": "folder",
+        "path": "C:\\Users\\user\\.n8n-files\\",
+        "events": [
+          "change",
+          "add"
+        ],
+        "options": {}
+      },
+      "type": "n8n-nodes-base.localFileTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        384
+      ],
+      "id": "c29785a1-b969-4da6-940c-91b949c759a0",
+      "name": "Local File Trigger"
     }
   ],
   "connections": {
@@ -147,6 +173,17 @@
           {
             "node": "Simple Vector Store",
             "type": "ai_document",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Local File Trigger": {
+      "main": [
+        [
+          {
+            "node": "Read/Write Files from Disk1",
+            "type": "main",
             "index": 0
           }
         ]

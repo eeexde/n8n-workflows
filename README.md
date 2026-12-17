@@ -6,7 +6,7 @@ Sanitized exports of the n8n workflows I run in production, with a README and fl
 | --- | --- | --- |
 | [JobMatch: AI job scraper and scorer](workflows/jobmatch) | Schedule (hourly) | Local LLM (LM Studio), Telegram, Google Sheets, HTTP/HTML parsing |
 | [Portfolio chat: RAG agent behind a webhook](workflows/portfolio-chat) | Webhook | Local LLM (LM Studio), Embeddings + vector store, Webhooks |
-| [RAG ingest: build the portfolio knowledge base](workflows/rag-ingest) | Manual / n8n start | Embeddings, In-memory vector store |
+| [RAG ingest: build the portfolio knowledge base](workflows/rag-ingest) | Folder change / Manual / n8n start | Embeddings, In-memory vector store |
 | [Receipt tracker: Telegram photo to Google Sheet](workflows/receipt-tracker) | Telegram message | Telegram, Vision LLM, Google Drive, Google Sheets |
 | [Email to calendar: dates from Gmail into Google Calendar](workflows/email-to-calendar) | Gmail (new message) | Gmail, Local LLM (LM Studio), Google Calendar |
 | [Portfolio lead form: validated intake webhook](workflows/portfolio-lead-form) | Webhook | Webhooks |
